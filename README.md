@@ -47,23 +47,69 @@ In summary, you need to:
 
 ### Installation
 
-`remotesom` is best installed with `cabal` directly from the cloned repository:
+#### Installation via Docker
+
+A `Dockerfile` is provided for building `remotesom` in a container. To build,
+[install Docker](https://www.docker.com/get-started/) (or, compatibly,
+[Podman](https://podman.io/docs/installation)) and run the following commands:
+
 ```sh
-cd remotesom/
+git clone https://github.com/LCSB-BioCore/remotesom.git remotesom
+cd remotesom
+docker build -t remotesom .
+```
+
+After the build finishes, you should be able to start `remotesom` as follows:
+
+```sh
+docker run -ti --rm remotesom
+```
+
+#### Manual installation
+
+RemoteSOM is a command-line application implemented in Haskell. To compile it
+from the source, you need the Haskell platform: Compiler GHC, and the Cabal
+packaging tool. These are currently best installed via
+[GHCup](https://www.haskell.org/ghcup/); see the [GHCup installation
+documentation](https://www.haskell.org/ghcup/install/) and [GHCup user
+guide](https://www.haskell.org/ghcup/guide/) for details. In general, after
+downloading the `ghcup` binary as described in the installation documentation,
+you should be able to get a working Haskell installation with commands:
+
+```sh
+ghcup install ghc
+ghcup install cabal
+```
+
+RemoteSOM relies on parts of the LLVM framework for optimization; this is
+accessed via `clang` compiler. This can be installed from system packages on
+most Linux distributions:
+
+```sh
+sudo apt-get install clang   # on Ubuntu, Debian, Mint and other deb-based distros
+sudo dnf install clang       # on Fedora, Rocky and other rpm-based distros
+```
+
+Clang also [provides manual downloads](https://releases.llvm.org/download.html)
+for Windows and many other operating systems.
+
+Once the dependencies are installed, you should be able to install RemoteSOM by
+cloning the repository and building the package with `cabal`:
+```sh
+git clone https://github.com/LCSB-BioCore/remotesom.git remotesom
+cd remotesom
 git submodule update --init --recursive
 cabal install
 ```
 
-To install `cabal` packaging tool and generally the Haskell platform and
-compiler, use [GHCup](https://www.haskell.org/ghcup/).
+To check the installation, you should be able to see the installed `remotesom`
+version as follows:
 
-To run `remotesom` successfully, you will also need a working installation of
-LLVM's `clang` (which is used by Accelerate framework to compile and optimize
-the numeric computation kernels). Generally, any version greater than
-`clang-15` works; and distribution packages (such as ones gotten by `apt
-install clang`) are typically OK. For installation details, see [the
-documentation of
-accelerate-llvm](https://github.com/AccelerateHS/accelerate-llvm/blob/master/README.md).
+```sh
+remotesom --version
+```
+
+(You should get a 4-number dotted version identifier as a response.)
 
 ### Prepare the data (on each data host)
 
